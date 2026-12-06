@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<title>Yönetim Paneli Girişi | Mahpera Atelier</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../styles/bootstrap4/bootstrap.min.css">
+<link rel="stylesheet" href="../plugins/font-awesome-4.7.0/css/font-awesome.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles/mahpera-theme.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm-login-page">
+
+<main class="adm-login">
+	<div class="adm-login-art" aria-hidden="true">
+		<img src="../images/sal_ipek.jpg" alt="">
+		<div>
+			<span>MAHPERA</span>
+			<p>İçerik Yönetim Paneli</p>
+		</div>
+	</div>
+
+	<form class="adm-login-form" id="giris-formu" novalidate>
+		<a href="../index.html" class="adm-back"><i class="fa fa-arrow-left" aria-hidden="true"></i> Siteye dön</a>
+		<h1>Hoş geldin</h1>
+		<p class="adm-muted">Ürünleri, duyuruları, siparişleri ve gelen mesajları yönetmek için giriş yap.</p>
+
+		<label class="mh-label" for="kullanici">Kullanıcı adı</label>
+		<input id="kullanici" class="mh-input mb-3" autocomplete="username" required>
+
+		<label class="mh-label" for="sifre">Şifre</label>
+		<div class="adm-pass mb-2">
+			<input id="sifre" type="password" class="mh-input" autocomplete="current-password" required>
+			<button type="button" id="sifre-goster" aria-label="Şifreyi göster"><i class="fa fa-eye" aria-hidden="true"></i></button>
+		</div>
+		<div id="giris-hata" class="adm-error" aria-live="assertive"></div>
+
+		<button type="submit" class="btn-mahpera w-100 mt-3"><i class="fa fa-lock mr-2" aria-hidden="true"></i>Giriş Yap</button>
+	</form>
+</main>
+
+<script>
+/* Demo giriş: sunucu olmadığı için bilgiler burada kontrol edilir.
+   Gerçek bir sitede bu kontrol sunucuda, şifrelenmiş olarak yapılır. */
+(function () {
+	"use strict";
+	var form = document.getElementById("giris-formu");
+	var hata = document.getElementById("giris-hata");
+	var sifre = document.getElementById("sifre");
+
+	document.getElementById("sifre-goster").addEventListener("click", function () {
+		sifre.type = sifre.type === "password" ? "text" : "password";
+		this.innerHTML = sifre.type === "password" ? '<i class="fa fa-eye" aria-hidden="true"></i>' : '<i class="fa fa-eye-slash" aria-hidden="true"></i>';
+	});
+
+	form.addEventListener("submit", function (e) {
+		e.preventDefault();
+		var k = document.getElementById("kullanici").value.trim();
+		if (k === "admin" && sifre.value === "mahpera2026") {
+			try { sessionStorage.setItem("mahpera_admin", "1"); } catch (h) {}
+			window.location.href = "index.html";
+		} else {
+			hata.textContent = "Kullanıcı adı ya da şifre hatalı.";
+			sifre.value = "";
+			sifre.focus();
+		}
+	});
+})();
+</script>
+</body>
+</html>

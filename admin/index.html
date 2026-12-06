@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<title>Yönetim Paneli | Mahpera Atelier</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script>
+	/* Giriş yapılmadıysa giriş sayfasına gönder */
+	try { if (sessionStorage.getItem("mahpera_admin") !== "1") location.replace("giris.html"); } catch (e) {}
+</script>
+<link rel="stylesheet" href="../styles/bootstrap4/bootstrap.min.css">
+<link rel="stylesheet" href="../plugins/font-awesome-4.7.0/css/font-awesome.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles/mahpera-theme.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm-body">
+
+<!-- ================= SOL MENÜ ================= -->
+<aside class="adm-side" id="adm-side">
+	<a href="#panel" class="adm-logo">MAHPERA<small>Yönetim Paneli</small></a>
+	<nav aria-label="Yönetim menüsü">
+		<a href="#panel" data-bolum="panel"><i class="fa fa-pie-chart" aria-hidden="true"></i>Panel</a>
+		<a href="#urunler" data-bolum="urunler"><i class="fa fa-diamond" aria-hidden="true"></i>Ürünler</a>
+		<a href="#duyurular" data-bolum="duyurular"><i class="fa fa-bullhorn" aria-hidden="true"></i>Duyurular</a>
+		<a href="#siparisler" data-bolum="siparisler"><i class="fa fa-shopping-bag" aria-hidden="true"></i>Siparişler <span class="adm-count" id="say-siparis"></span></a>
+		<a href="#mesajlar" data-bolum="mesajlar"><i class="fa fa-envelope-o" aria-hidden="true"></i>Mesajlar <span class="adm-count" id="say-mesaj"></span></a>
+	</nav>
+	<div class="adm-side-foot">
+		<a href="../index.html" target="_blank" rel="noopener"><i class="fa fa-external-link" aria-hidden="true"></i>Siteyi görüntüle</a>
+		<button type="button" id="demo-sifirla"><i class="fa fa-undo" aria-hidden="true"></i>Demo verilerini sıfırla</button>
+		<button type="button" id="cikis"><i class="fa fa-sign-out" aria-hidden="true"></i>Çıkış yap</button>
+	</div>
+</aside>
+
+<div class="adm-main">
+	<header class="adm-top">
+		<button type="button" class="adm-burger" id="adm-burger" aria-label="Menüyü aç"><i class="fa fa-bars" aria-hidden="true"></i></button>
+		<div>
+			<h1 id="bolum-baslik">Panel</h1>
+			<small id="bugun"></small>
+		</div>
+		<div class="adm-user"><span>AD</span>Ayşe Nur Duran<small>Yönetici</small></div>
+	</header>
+
+	<!-- ================= PANEL ================= -->
+	<section class="adm-section" id="panel">
+		<div class="adm-kpis">
+			<div class="adm-kpi"><i class="fa fa-diamond" aria-hidden="true"></i><span>Ürün</span><strong id="kpi-urun">0</strong><small id="kpi-urun-alt"></small></div>
+			<div class="adm-kpi"><i class="fa fa-bullhorn" aria-hidden="true"></i><span>Yayındaki duyuru</span><strong id="kpi-duyuru">0</strong><small id="kpi-duyuru-alt"></small></div>
+			<div class="adm-kpi"><i class="fa fa-shopping-bag" aria-hidden="true"></i><span>Sipariş</span><strong id="kpi-siparis">0</strong><small id="kpi-siparis-alt"></small></div>
+			<div class="adm-kpi"><i class="fa fa-envelope-o" aria-hidden="true"></i><span>Okunmamış mesaj</span><strong id="kpi-mesaj">0</strong><small id="kpi-mesaj-alt"></small></div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-8 mb-4">
+				<div class="adm-card h-100">
+					<div class="adm-card-head"><h2>Aylık satış (TL)</h2><span class="adm-muted">Haziran - Aralık 2026</span></div>
+					<div class="adm-chart"><canvas id="grafik-satis" aria-label="Aylık satış grafiği" role="img"></canvas></div>
+				</div>
+			</div>
+			<div class="col-xl-4 mb-4">
+				<div class="adm-card h-100">
+					<div class="adm-card-head"><h2>Kategorilere göre ürün</h2></div>
+					<div class="adm-chart adm-chart-sm"><canvas id="grafik-kategori" aria-label="Kategori dağılımı grafiği" role="img"></canvas></div>
+				</div>
+			</div>
+			<div class="col-xl-6 mb-4">
+				<div class="adm-card h-100">
+					<div class="adm-card-head"><h2>En çok değerlendirilen ürünler</h2></div>
+					<div class="adm-chart"><canvas id="grafik-populer" aria-label="En çok değerlendirilen ürünler grafiği" role="img"></canvas></div>
+				</div>
+			</div>
+			<div class="col-xl-6 mb-4">
+				<div class="adm-card h-100">
+					<div class="adm-card-head"><h2>Son siparişler</h2><a href="#siparisler">Tümü</a></div>
+					<div class="adm-table-wrap"><table class="adm-table" id="son-siparisler"></table></div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ================= ÜRÜNLER ================= -->
+	<section class="adm-section" id="urunler" hidden>
+		<div class="adm-toolbar">
+			<input type="search" id="urun-ara" class="mh-input" placeholder="Ürün ara..." aria-label="Ürün ara">
+			<select id="urun-kat-filtre" class="mh-input" aria-label="Kategoriye göre filtrele"></select>
+			<button type="button" class="btn-mahpera" id="yeni-urun-btn"><i class="fa fa-plus mr-2" aria-hidden="true"></i>Yeni Ürün</button>
+		</div>
+
+		<form class="adm-card adm-form" id="urun-formu" hidden novalidate>
+			<div class="adm-card-head"><h2>Yeni ürün ekle</h2><button type="button" class="adm-x" data-kapat="urun-formu" aria-label="Formu kapat">&times;</button></div>
+			<div class="row">
+				<div class="col-lg-8">
+					<div class="row">
+						<div class="col-md-8 mb-3"><label class="mh-label" for="u-ad">Ürün adı *</label><input id="u-ad" class="mh-input" required maxlength="70" placeholder="Örn: Gül Kurusu İpek Fular"></div>
+						<div class="col-md-4 mb-3"><label class="mh-label" for="u-kat">Kategori *</label><select id="u-kat" class="mh-input" required></select></div>
+						<div class="col-md-4 mb-3"><label class="mh-label" for="u-fiyat">Fiyat (TL) *</label><input id="u-fiyat" type="number" min="1" step="0.01" class="mh-input" required></div>
+						<div class="col-md-4 mb-3"><label class="mh-label" for="u-eski">Eski fiyat (indirim)</label><input id="u-eski" type="number" min="1" step="0.01" class="mh-input" placeholder="İsteğe bağlı"></div>
+						<div class="col-md-4 mb-3"><label class="mh-label" for="u-stok">Stok *</label><input id="u-stok" type="number" min="0" step="1" class="mh-input" required value="10"></div>
+						<div class="col-md-4 mb-3"><label class="mh-label" for="u-rozet">Rozet</label><select id="u-rozet" class="mh-input"><option value="">Yok</option><option>Yeni</option><option>Çok Satan</option><option>İndirim</option><option>El Yapımı</option></select></div>
+						<div class="col-md-4 mb-3"><label class="mh-label" for="u-stil">Tarz (stil asistanı)</label><select id="u-stil" class="mh-input"><option value="klasik">Klasik</option><option value="romantik">Romantik</option><option value="minimal">Minimal</option><option value="retro">Retro</option><option value="iddiali">İddialı</option></select></div>
+						<div class="col-md-4 mb-3"><label class="mh-label" for="u-ton">Renk tonu</label><select id="u-ton" class="mh-input"><option value="sicak">Sıcak</option><option value="notr">Nötr</option><option value="soguk">Soğuk</option></select></div>
+						<div class="col-12 mb-3"><label class="mh-label" for="u-kisa">Kısa açıklama *</label><input id="u-kisa" class="mh-input" required maxlength="140"></div>
+						<div class="col-12 mb-3"><label class="mh-label" for="u-aciklama">Detaylı açıklama *</label><textarea id="u-aciklama" class="mh-input" rows="3" required></textarea></div>
+						<div class="col-12 mb-3"><label class="mh-label" for="u-ozellik">Özellikler <small class="adm-hint">(her satıra "Başlık: Değer")</small></label><textarea id="u-ozellik" class="mh-input" rows="3" placeholder="Kumaş: %100 ipek&#10;Ölçü: 90 x 90 cm"></textarea></div>
+					</div>
+				</div>
+				<div class="col-lg-4">
+					<span class="mh-label">Ürün görseli *</span>
+					<label class="adm-drop" id="u-drop">
+						<input type="file" id="u-gorsel" accept="image/*">
+						<img id="u-onizleme" alt="" hidden>
+						<span id="u-drop-yazi"><i class="fa fa-cloud-upload" aria-hidden="true"></i>Görsel seç ya da sürükle<small>JPG, PNG · otomatik küçültülür</small></span>
+					</label>
+					<label class="mh-filter-option mt-3"><input type="checkbox" id="u-vitrin"> Ana sayfa vitrininde göster</label>
+				</div>
+			</div>
+			<div id="urun-form-hata" class="adm-error" aria-live="assertive"></div>
+			<div class="adm-form-actions"><button type="button" class="btn-mahpera-outline" data-kapat="urun-formu">Vazgeç</button><button type="submit" class="btn-mahpera">Ürünü Kaydet</button></div>
+		</form>
+
+		<div class="adm-card">
+			<div class="adm-card-head"><h2>Ürün listesi</h2><span class="adm-muted" id="urun-sayisi"></span></div>
+			<p class="adm-hint mb-3"><i class="fa fa-info-circle" aria-hidden="true"></i> Fiyat ve stok kutularını değiştirdiğinde sitede anında güncellenir.</p>
+			<div class="adm-table-wrap"><table class="adm-table" id="urun-tablosu"></table></div>
+		</div>
+	</section>
+
+	<!-- ================= DUYURULAR ================= -->
+	<section class="adm-section" id="duyurular" hidden>
+		<div class="adm-toolbar">
+			<span class="adm-muted">Ana sayfada en yeni 5 duyuru gösterilir; Duyurular sayfasında hepsi yeniden eskiye listelenir.</span>
+			<button type="button" class="btn-mahpera" id="yeni-duyuru-btn"><i class="fa fa-plus mr-2" aria-hidden="true"></i>Yeni Duyuru</button>
+		</div>
+
+		<form class="adm-card adm-form" id="duyuru-formu" hidden novalidate>
+			<div class="adm-card-head"><h2>Yeni duyuru ekle</h2><button type="button" class="adm-x" data-kapat="duyuru-formu" aria-label="Formu kapat">&times;</button></div>
+			<div class="row">
+				<div class="col-lg-7">
+					<div class="row">
+						<div class="col-12 mb-3"><label class="mh-label" for="d-baslik">Başlık *</label><input id="d-baslik" class="mh-input" required maxlength="80" placeholder="Örn: Yılbaşı Hediye Seti Kampanyası"></div>
+						<div class="col-md-6 mb-3"><label class="mh-label" for="d-etiket">Etiket *</label><input id="d-etiket" class="mh-input" list="etiket-listesi" required placeholder="Kampanya"><datalist id="etiket-listesi"></datalist></div>
+						<div class="col-md-6 mb-3"><label class="mh-label" for="d-tarih">Yayın tarihi *</label><input id="d-tarih" type="date" class="mh-input" required></div>
+						<div class="col-12 mb-3"><label class="mh-label" for="d-ozet">Kısa özet * <small class="adm-hint">(kartta görünür)</small></label><input id="d-ozet" class="mh-input" required maxlength="120"></div>
+						<div class="col-12 mb-3"><label class="mh-label" for="d-icerik">İçerik * <small class="adm-hint">(açılır pencerede görünür)</small></label><textarea id="d-icerik" class="mh-input" rows="5" required></textarea></div>
+						<div class="col-12 mb-3"><label class="mh-label" for="d-link">Yönlendirilecek sayfa</label>
+							<select id="d-link" class="mh-input"><option value="">Yok</option><option value="categories.html">Tüm ürünler</option><option value="categories.html?kat=sal">Şallar</option><option value="categories.html?kat=gozluk">Gözlükler</option><option value="categories.html?kat=taki">Takılar</option><option value="categories.html?kat=inci">İnci kolyeler</option><option value="stil-danismanligi.html">Stil Danışmanlığı</option><option value="tasarim-atolyesi.html">Tasarım Atölyesi</option></select></div>
+					</div>
+				</div>
+				<div class="col-lg-5">
+					<span class="mh-label">Kapak resmi</span>
+					<label class="adm-drop adm-drop-sm">
+						<input type="file" id="d-kapak" accept="image/*">
+						<img id="d-kapak-onizleme" alt="" hidden>
+						<span id="d-kapak-yazi"><i class="fa fa-picture-o" aria-hidden="true"></i>Kapak resmi seç<small>İsteğe bağlı</small></span>
+					</label>
+
+					<span class="mh-label mt-3 d-block">Ekler (PDF, Word, resim)</span>
+					<div class="adm-file-buttons">
+						<label class="adm-file-btn adm-pdf"><input type="file" id="d-pdf" accept=".pdf,application/pdf" multiple><i class="fa fa-file-pdf-o" aria-hidden="true"></i>PDF ekle</label>
+						<label class="adm-file-btn adm-word"><input type="file" id="d-word" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple><i class="fa fa-file-word-o" aria-hidden="true"></i>Word ekle</label>
+						<label class="adm-file-btn adm-img"><input type="file" id="d-resim" accept="image/*" multiple><i class="fa fa-file-image-o" aria-hidden="true"></i>Resim ekle</label>
+					</div>
+					<ul class="adm-file-list" id="d-ek-listesi"></ul>
+					<p class="adm-hint">Dosya başına en fazla 1,5 MB. Sunucu olmadığı için dosyalar tarayıcının hafızasında saklanır.</p>
+				</div>
+			</div>
+			<div id="duyuru-form-hata" class="adm-error" aria-live="assertive"></div>
+			<div class="adm-form-actions"><button type="button" class="btn-mahpera-outline" data-kapat="duyuru-formu">Vazgeç</button><button type="submit" class="btn-mahpera">Duyuruyu Yayınla</button></div>
+		</form>
+
+		<div class="adm-card">
+			<div class="adm-card-head"><h2>Yayındaki duyurular</h2><a href="../duyurular.html" target="_blank" rel="noopener">Sitede gör <i class="fa fa-external-link" aria-hidden="true"></i></a></div>
+			<div class="adm-table-wrap"><table class="adm-table" id="duyuru-tablosu"></table></div>
+		</div>
+	</section>
+
+	<!-- ================= SİPARİŞLER ================= -->
+	<section class="adm-section" id="siparisler" hidden>
+		<div class="adm-card">
+			<div class="adm-card-head"><h2>Siparişler</h2><span class="adm-muted">Ödeme sayfasından gelen siparişler en üstte</span></div>
+			<div class="adm-table-wrap"><table class="adm-table" id="siparis-tablosu"></table></div>
+		</div>
+	</section>
+
+	<!-- ================= MESAJLAR ================= -->
+	<section class="adm-section" id="mesajlar" hidden>
+		<div class="adm-toolbar">
+			<div class="mh-chip-filter m-0" id="mesaj-filtre">
+				<button type="button" class="active" data-tur="">Tümü</button><button type="button" data-tur="Şikayet">Şikayet</button><button type="button" data-tur="Öneri">Öneri</button><button type="button" data-tur="Soru">Soru</button><button type="button" data-tur="Teşekkür">Teşekkür</button>
+			</div>
+			<span class="adm-muted">Müşteri temsilcisi: Selin Aksoy · musteri@mahpera.com</span>
+		</div>
+		<div id="mesaj-listesi"></div>
+	</section>
+</div>
+
+<div id="mh-toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../js/urunler.js"></script>
+<script src="../js/duyurular-veri.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
